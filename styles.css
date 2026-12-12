@@ -1,0 +1,70 @@
+:root {
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --series-1: #257de0;
+  --surface-2: #f6f7f9;
+  --rule: #e6e6e6;
+}
+
+body {
+  color: var(--text-primary);
+}
+
+h1.title {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  color: var(--text-secondary);
+}
+
+/* Headline stat tiles */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 1.25rem 0 2rem;
+}
+
+.stat {
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+
+.stat .value {
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat .label {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  margin-top: 4px;
+}
+
+/* One-line takeaway above each chart */
+.takeaway {
+  border-left: 3px solid var(--series-1);
+  padding: 2px 0 2px 12px;
+  margin: 1.25rem 0 0.5rem;
+  font-weight: 600;
+}
+
+.chart-note {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  margin-top: -0.25rem;
+}
+
+@media (max-width: 720px) {
+  .stat-row { grid-template-columns: repeat(2, 1fr); }
+}
+
+table {
+  font-variant-numeric: tabular-nums;
+}
