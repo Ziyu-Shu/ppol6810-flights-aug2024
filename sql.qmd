@@ -1,0 +1,78 @@
+---
+title: "SQL & Results"
+subtitle: "The seven questions, the queries that answer them, and what they returned"
+---
+
+```{python}
+import re
+from IPython.display import HTML, Markdown, display
+from viz import DATA_DIR, load
+
+sql_text = (DATA_DIR / "hw4_shu_ziyu_zs381.sql").read_text()
+# Split the submitted file into one block per problem.
+blocks = re.split(r"\n(?=-- Problem )", sql_text)
+by_problem = {re.match(r"-- Problem (\w+):", b).group(1): b.strip()
+              for b in blocks if b.startswith("-- Problem ")}
+
+def section(problem, csv_name):
+    display(Markdown(f"```sql\n{by_problem[problem]}\n```"))
+    df = load(csv_name)
+    display(HTML(df.to_html(index=False, border=0,
+                            classes="table table-sm table-striped",
+                            float_format=lambda v: f"{v:,.2f}")))
+```
+
+All queries run against the `FAA` schema on AWS RDS (MySQL 8). Each result below
+is the CSV exported from that run. The tables are the same ones the charts on
+[The Story](index.qmd) are drawn from.
+
+## Problem 1. Longest departure delay per airline
+
+```{python}
+section("1", "1")
+```
+
+## Problem 2. Earliest departure per airline
+
+```{python}
+section("2", "2")
+```
+
+## Problem 3. Days of the week ranked by flights
+
+```{python}
+section("3", "3")
+```
+
+## Problem 4. Airport with the highest average departure delay
+
+```{python}
+section("4", "4")
+```
+
+## Problem 5. Each airline's most delayed airport
+
+```{python}
+section("5", "5")
+```
+
+## Problem 6a. Are there cancelled flights?
+
+```{python}
+section("6a", "6a")
+```
+
+## Problem 6b. Most frequent cancellation reason per airport
+
+::: {.callout-note collapse="true" appearance="minimal"}
+## Query and all 263 rows
+```{python}
+section("6b", "6b")
+```
+:::
+
+## Problem 7. Three-day moving average of daily flights
+
+```{python}
+section("7", "7")
+```

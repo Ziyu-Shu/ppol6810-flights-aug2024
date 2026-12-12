@@ -1,0 +1,93 @@
+---
+title: "How It Was Built"
+subtitle: "From a 280 MB government CSV to SQL answers on AWS"
+---
+
+## The data model: a star schema
+
+The data is organized as a **star schema**. One large **fact table**, `al_perf`,
+holds one row per scheduled flight with numeric measures (delays, times,
+distance) and foreign keys. Six small **dimension tables** turn those keys into
+readable names.
+
+```{mermaid}
+%%| fig-cap: "Star schema used in this project. al_perf is the fact table; the L_ tables are dimensions."
+erDiagram
+    al_perf }o--|| L_AIRLINE_ID : "DOT_ID_Reporting_Airline = ID"
+    al_perf }o--|| L_AIRPORT : "Origin / Dest = Code"
+    al_perf }o--|| L_AIRPORT_ID : "OriginAirportID / DestAirportID = ID"
+    al_perf }o--|| L_WEEKDAYS : "DayOfWeek = Code"
+    al_perf }o--o| L_CANCELATION : "CancellationCode = Code"
+    al_perf }o--|| L_DISTANCE_GROUP_250 : "DistanceGroup = Code"
+    al_perf {
+        int DOT_ID_Reporting_Airline FK
+        text Origin FK
+        int DayOfWeek FK
+        text FlightDate
+        decimal DepDelay
+        double DepDelayMinutes
+        double Cancelled
+        text CancellationCode FK
+    }
+    L_AIRLINE_ID { int ID PK
+                   varchar Name }
+    L_AIRPORT { varchar Code PK
+                varchar Name }
+    L_WEEKDAYS { int Code PK
+                 varchar Day }
+    L_CANCELATION { varchar Code PK
+                    varchar Reason }
+```
+
+## The pipeline
+
+```{mermaid}
+%%| fig-cap: "How the data moved from the BTS website into MySQL on AWS RDS."
+flowchart TB
+    A["BTS TranStats<br>Aug 2024 CSV<br>(280 MB)"] -->|scp| B["AWS EC2<br>Amazon Linux 2023"]
+    B -->|mysqlimport| C[("AWS RDS<br>MySQL · schema FAA")]
+    D["6 dimension CSVs<br>(Canvas)"] -->|"scp + LOAD DATA<br>LOCAL INFILE"| B
+    C -->|SQL queries| E["8 result CSVs"]
+    E -->|"Python + Plotly<br>in Quarto"| F["This website"]
+```
+
+| Step | What happened | Rows |
+|---|---|---:|
+| 1. Download | Reporting Carrier On-Time Performance, August 2024, from BTS TranStats | 619,025 flights |
+| 2. Schema | Created schema `FAA` on AWS RDS (MySQL) and the fact table from `CreateFactTable.sql` | – |
+| 3. Fact table | Copied the CSV to an EC2 instance with `scp`, then bulk-loaded it with `mysqlimport --local --compress` | 619,026 loaded |
+| 4. Dimensions | Loaded the six lookup tables with `LOAD DATA LOCAL INFILE` from the same EC2 | 14,760 |
+| 5. Analysis | Ran seven SQL questions (joins, CTEs, window functions) and exported each result to CSV | see [SQL & Results](sql.qmd) |
+| 6. Story | Built the charts in Python/Plotly and published the site with Quarto | – |
+
+## Challenges along the way
+
+**A big file needs a bulk loader.** A row-by-row import of 619,025 rows over the
+internet would be very slow. `mysqlimport` running on an EC2 instance in the same AWS
+region loaded the whole file in under three minutes.
+
+**The GUI import wizard failed.** MySQL Workbench's Table Data Import Wizard
+failed on the larger lookup table with error 1243 (*Unknown prepared statement
+handler*). This usually happens when a long import loses its connection partway
+through. Switching to `LOAD DATA LOCAL INFILE` loaded all six tables in seconds,
+and every row count matched the source files.
+
+**Networking details matter.** The first SSH attempt to EC2 timed out because the
+security group allowed only an IPv6 range while the laptop connected over IPv4.
+Fixing the inbound rule solved it.
+
+**Bulk loads leave traces worth knowing about.**
+
+- `mysqlimport` loaded the CSV header line as one data row, so the fact table
+  holds 619,026 rows. That row's keys (airline ID 0, origin `Origin`) match no
+  dimension row, so the joins drop it. The daily report filters it out with
+  `Year = 2024`.
+- Empty numeric fields were stored as `0`, not `NULL`. A cancelled flight therefore
+  shows `DepDelay = 0`. Every delay query keeps only flights that actually
+  departed (`DepTime <> ''`), so cancellations do not pull the averages down.
+
+## Tools
+
+MySQL 8 on AWS RDS · AWS EC2 · MySQL Workbench · `mysqlimport` · SQL (CTEs and
+window functions: `RANK`, `AVG … OVER`) · Python (pandas, Plotly) · Quarto ·
+GitHub Pages

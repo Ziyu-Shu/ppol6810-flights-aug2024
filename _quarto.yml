@@ -1,0 +1,33 @@
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: "August 2024 in U.S. Skies"
+  navbar:
+    left:
+      - href: index.qmd
+        text: The Story
+      - href: pipeline.qmd
+        text: How It Was Built
+      - href: sql.qmd
+        text: SQL & Results
+  page-footer:
+    center: "Ziyu Shu · PPOL 6810 Relational Database Systems & SQL · Georgetown University · Data: U.S. DOT BTS On-Time Performance, August 2024"
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    toc: true
+    toc-depth: 2
+    code-fold: true
+    code-summary: "Show code"
+    fig-responsive: true
+    smooth-scroll: true
+
+jupyter: hw4-py311
+
+execute:
+  echo: false
+  warning: false
