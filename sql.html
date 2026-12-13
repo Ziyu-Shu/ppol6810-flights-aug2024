@@ -194,7 +194,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>All queries run against the <code>FAA</code> schema on AWS RDS (MySQL 8). Each result below is the CSV exported from that run. The tables are the same ones the charts on <a href="./index.html">The Story</a> are drawn from.</p>
 <section id="problem-1.-longest-departure-delay-per-airline" class="level2">
 <h2 class="anchored" data-anchor-id="problem-1.-longest-departure-delay-per-airline">Problem 1. Longest departure delay per airline</h2>
-<div id="d28cf30f" class="cell" data-execution_count="2">
+<div id="78f7de4e" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display cell-output-markdown">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Problem 1: Find maximal departure delay in minutes for each airline. Sort results</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">-- from smallest to largest maximum delay. Output airline names and values of the delay.</span></span>
@@ -284,7 +284,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="problem-2.-earliest-departure-per-airline" class="level2">
 <h2 class="anchored" data-anchor-id="problem-2.-earliest-departure-per-airline">Problem 2. Earliest departure per airline</h2>
-<div id="d4f6debc" class="cell" data-execution_count="3">
+<div id="a3128c23" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display cell-output-markdown">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Problem 2: Find maximal early departures in minutes for each airline. Sort results</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co">-- from largest to smallest. Output airline names.</span></span>
@@ -376,7 +376,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="problem-3.-days-of-the-week-ranked-by-flights" class="level2">
 <h2 class="anchored" data-anchor-id="problem-3.-days-of-the-week-ranked-by-flights">Problem 3. Days of the week ranked by flights</h2>
-<div id="ce72b37c" class="cell" data-execution_count="4">
+<div id="13ec65ec" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display cell-output-markdown">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Problem 3: Rank days of the week by the number of flights performed by all airlines</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">-- on that day (1 is the busiest). Output the day of the week names, number of flights</span></span>
@@ -443,7 +443,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="problem-4.-airport-with-the-highest-average-departure-delay" class="level2">
 <h2 class="anchored" data-anchor-id="problem-4.-airport-with-the-highest-average-departure-delay">Problem 4. Airport with the highest average departure delay</h2>
-<div id="35129c0a" class="cell" data-execution_count="5">
+<div id="b3508929" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display cell-output-markdown">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Problem 4: Find the airport that has the highest average departure delay among all</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co">-- airports. Consider 0 minutes delay for flights that departed early. Output one line</span></span>
@@ -484,7 +484,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="problem-5.-each-airlines-most-delayed-airport" class="level2">
 <h2 class="anchored" data-anchor-id="problem-5.-each-airlines-most-delayed-airport">Problem 5. Each airline’s most delayed airport</h2>
-<div id="f354b101" class="cell" data-execution_count="6">
+<div id="f324d517" class="cell" data-execution_count="6">
 <div class="cell-output cell-output-display cell-output-markdown">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Problem 5: For each airline find an airport where it has the highest average departure</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">-- delay. Output an airline name, a name of the airport that has the highest average</span></span>
@@ -610,7 +610,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="problem-6a.-are-there-cancelled-flights" class="level2">
 <h2 class="anchored" data-anchor-id="problem-6a.-are-there-cancelled-flights">Problem 6a. Are there cancelled flights?</h2>
-<div id="30726c72" class="cell" data-execution_count="7">
+<div id="8213b6e3" class="cell" data-execution_count="7">
 <div class="cell-output cell-output-display cell-output-markdown">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Problem 6a: Check if your dataset has any canceled flights.</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> cancelled_flights</span>
@@ -648,7 +648,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="9fe8dbab" class="cell" data-execution_count="8">
+<div id="8224b3be" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display cell-output-markdown">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Problem 6b: If it does, what was the most frequent reason for each departure airport?</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">-- Output airport name, the most frequent reason, and the number of cancelations for that reason.</span></span>
@@ -2015,7 +2015,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="problem-7.-three-day-moving-average-of-daily-flights" class="level2">
 <h2 class="anchored" data-anchor-id="problem-7.-three-day-moving-average-of-daily-flights">Problem 7. Three-day moving average of daily flights</h2>
-<div id="34de8760" class="cell" data-execution_count="9">
+<div id="04d0264b" class="cell" data-execution_count="9">
 <div class="cell-output cell-output-display cell-output-markdown">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Problem 7: Build a report that for each day output average number of flights</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">-- considering the current and the previous two days.</span></span>
@@ -2211,6 +2211,46 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 
 </main> <!-- /main -->
+<script>
+// Count the headline numbers up once they scroll into view, and fade in figures.
+(function () {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function countUp(el) {
+    const target = parseFloat(el.dataset.count);
+    const dec = parseInt(el.dataset.dec || "0", 10);
+    const suffix = el.dataset.suffix || "";
+    const fmt = (v) => v.toLocaleString("en-US", {
+      minimumFractionDigits: dec, maximumFractionDigits: dec }) + suffix;
+    if (reduce) { el.textContent = fmt(target); return; }
+    const start = performance.now(), dur = 1400;
+    function tick(now) {
+      const t = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = fmt(target * eased);
+      if (t < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        if (e.target.dataset.count) countUp(e.target);
+        e.target.classList.add("is-visible");
+        io.unobserve(e.target);
+      });
+    }, { threshold: 0.2 });
+    document.querySelectorAll(".stat .value[data-count]").forEach((el) => io.observe(el));
+    document.querySelectorAll(".quarto-figure, .cell-output-display .plotly-graph-div")
+      .forEach(function (el) {
+        const box = el.closest(".quarto-figure") || el;
+        if (!box.classList.contains("reveal")) { box.classList.add("reveal"); io.observe(box); }
+      });
+  });
+})();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
