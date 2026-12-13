@@ -2,6 +2,7 @@
 title: "August 2024 in U.S. Skies"
 subtitle: "What 619,025 domestic flights say about rhythm, delay and disruption"
 author: "Ziyu Shu"
+title-block-banner: true
 ---
 
 ```{python}
@@ -33,16 +34,20 @@ those query results into four findings.
 ```{python}
 #| output: asis
 worst = q4.iloc[0]
+# (shown value, number to count up to or None, decimals, suffix, label)
 tiles = [
-    (f"{total_flights:,}", "flights scheduled in August 2024"),
-    (f"{cancelled:,}", f"cancelled ({cancelled / total_flights:.1%} of all flights)"),
-    ("Saturday", "lightest day of the week, per day"),
-    (f"{worst['avg_departure_delay_min']:.1f} min",
+    (f"{total_flights:,}", total_flights, 0, "", "flights scheduled in August 2024"),
+    (f"{cancelled:,}", cancelled, 0, "", f"cancelled ({cancelled / total_flights:.1%} of all flights)"),
+    ("Saturday", None, 0, "", "lightest day of the week, per day"),
+    (f"{worst['avg_departure_delay_min']:.1f} min", worst["avg_departure_delay_min"], 1, " min",
      f"highest average departure delay: {worst['airport_code']}, Clarksburg/Fairmont, WV"),
 ]
 print('<div class="stat-row">')
-for value, label in tiles:
-    print(f'<div class="stat"><div class="value">{value}</div><div class="label">{label}</div></div>')
+for shown, target, dec, suffix, label in tiles:
+    attrs = (f' data-count="{target}" data-dec="{dec}" data-suffix="{suffix}"'
+             if target is not None else "")
+    print(f'<div class="stat"><div class="value"{attrs}>{shown}</div>'
+          f'<div class="label">{label}</div></div>')
 print("</div>")
 ```
 
@@ -60,7 +65,7 @@ airlines flew about 3,200 fewer flights than on a Friday.
 
 ```{python}
 #| label: fig-weekday
-#| fig-cap: "Flights by day of week, August 2024. Left: total flights (the Problem 3 ranking). Right: the same totals divided by how many times each weekday occurs in August 2024."
+#| fig-cap: "Rank of each day of the week by total flights (Problem 3, left) and by average flights per day (right), August 2024. Saturday drops from 3rd to 7th once the extra fifth Saturday is accounted for."
 order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 w = q3.set_index("day_of_week").loc[order].reset_index()
 occurs = (q7.assign(day=q7["FlightDate"].dt.day_name())
@@ -68,27 +73,36 @@ occurs = (q7.assign(day=q7["FlightDate"].dt.day_name())
 w["days_in_month"] = w["day_of_week"].map(occurs)
 w["per_day"] = w["num_flights"] / w["days_in_month"]
 w["per_day_rank"] = w["per_day"].rank(ascending=False).astype(int)
-colors = [ORANGE if d == "Saturday" else BLUE for d in w["day_of_week"]]
 
-fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.12,
-                    subplot_titles=("Total flights (rank)", "Average flights per day (rank)"))
-fig.add_bar(x=w["day_of_week"].str[:3], y=w["num_flights"], marker_color=colors,
-            marker_cornerradius=4, row=1, col=1, showlegend=False,
-            text=[f"#{r}" for r in w["busy_rank"]], textposition="outside",
-            textfont_color=TEXT_2,
-            customdata=w[["day_of_week", "days_in_month"]],
-            hovertemplate="%{customdata[0]}<br>%{y:,} flights over %{customdata[1]} days<extra></extra>")
-fig.add_bar(x=w["day_of_week"].str[:3], y=w["per_day"], marker_color=colors,
-            marker_cornerradius=4, row=1, col=2, showlegend=False,
-            text=[f"#{r}" for r in w["per_day_rank"]], textposition="outside",
-            textfont_color=TEXT_2,
-            customdata=w[["day_of_week"]],
-            hovertemplate="%{customdata[0]}<br>%{y:,.0f} flights per day<extra></extra>")
-style(fig, height=380, margin=dict(l=60, r=10, t=40, b=30), bargap=0.35)
-fig.update_annotations(font_color=TEXT_2, font_size=13)
-fig.update_yaxes(tickformat=",", rangemode="tozero")
-fig.update_yaxes(range=[0, 118000], row=1, col=1)
-fig.update_yaxes(range=[0, 23500], row=1, col=2)
+fig = go.Figure()
+for _, r in w.iterrows():
+    day = r["day_of_week"]
+    if day == "Saturday":
+        color, width, weight = ORANGE, 4, "bold"
+    elif day in ("Thursday", "Friday"):
+        color, width, weight = BLUE, 3, "normal"
+    else:
+        color, width, weight = "#c4c4c4", 2, "normal"
+    fig.add_scatter(
+        x=[0, 1], y=[r["busy_rank"], r["per_day_rank"]], mode="lines+markers",
+        line=dict(color=color, width=width),
+        marker=dict(size=13, color=color, line=dict(color="white", width=2)),
+        showlegend=False,
+        customdata=[[day, f"{r['num_flights']:,} flights in total ({r['days_in_month']} days)"],
+                    [day, f"{r['per_day']:,.0f} flights per day"]],
+        hovertemplate="<b>%{customdata[0]}</b><br>rank #%{y}<br>%{customdata[1]}<extra></extra>")
+    for x, rank, text, anchor in [
+            (0, r["busy_rank"], f"{day}  <span style='color:{TEXT_2}'>{r['num_flights']:,}</span>", "right"),
+            (1, r["per_day_rank"], f"<span style='color:{TEXT_2}'>{r['per_day']:,.0f}</span>  {day}", "left")]:
+        fig.add_annotation(x=x, y=rank, text=f"<b>{text}</b>" if weight == "bold" else text,
+                           xanchor=anchor, xshift=-14 if anchor == "right" else 14,
+                           showarrow=False, font=dict(size=13))
+for x, head in [(0, "Total flights"), (1, "Flights per day")]:
+    fig.add_annotation(x=x, y=0.25, text=f"<b>{head}</b>", showarrow=False,
+                       font=dict(size=13, color=TEXT_2))
+style(fig, height=430, margin=dict(l=10, r=10, t=20, b=10))
+fig.update_xaxes(visible=False, range=[-0.75, 1.75])
+fig.update_yaxes(visible=False, range=[7.6, 0])
 show(fig)
 ```
 
@@ -100,13 +114,45 @@ table(w[["day_of_week", "num_flights", "busy_rank", "days_in_month", "per_day", 
 ```
 :::
 
-The daily report (Problem 7) shows the same rhythm week by week. Every Saturday
-is a dip, and Tuesdays and Wednesdays run light too. The three-day moving
+The daily report (Problem 7) shows the same rhythm week by week. Laid out as a
+calendar, the pattern jumps out: every Saturday is a pale square, and Tuesdays and Wednesdays run light too. The three-day moving
 average smooths that weekly wobble and shows a slow slide toward the end of the
 month as summer travel winds down. The single lightest day was **Saturday,
 August 31**, the start of Labor Day weekend, with 16,428 flights.
 
 <p class="takeaway">Schedules follow the week, not the calendar date, and taper off as summer ends.</p>
+
+```{python}
+#| label: fig-calendar
+#| fig-cap: "August 2024 as a calendar: each cell is one day, shaded by the number of flights. The Saturday column is the palest, and the last week fades as summer ends."
+import numpy as np
+first_dow = q7["FlightDate"].iloc[0].dayofweek          # Aug 1, 2024 = Thursday (3)
+cells = q7.assign(dow=q7["FlightDate"].dt.dayofweek,
+                  week=(q7["FlightDate"].dt.day - 1 + first_dow) // 7)
+n_weeks = cells["week"].max() + 1
+z = np.full((n_weeks, 7), np.nan)
+hover = np.full((n_weeks, 7), "", dtype=object)
+for _, r in cells.iterrows():
+    z[r["week"], r["dow"]] = r["num_flights"]
+    hover[r["week"], r["dow"]] = f"{r['FlightDate']:%a, %b %d}<br>{r['num_flights']:,} flights"
+seq = [[0, "#cce3fd"], [0.25, "#84b9f3"], [0.5, "#338ced"], [0.75, "#1b64be"], [1, "#0e3d7e"]]
+days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+fig = go.Figure(go.Heatmap(
+    z=z, x=days, y=[f"Week {i + 1}" for i in range(n_weeks)], customdata=hover,
+    colorscale=seq, zmin=16000, zmax=21500, xgap=4, ygap=4,
+    hovertemplate="%{customdata}<extra></extra>",
+    colorbar=dict(title=dict(text="Flights", side="top"), thickness=10, len=0.8,
+                  tickformat=",", outlinewidth=0)))
+for _, r in cells.iterrows():
+    dark = r["num_flights"] > 19500
+    fig.add_annotation(x=days[r["dow"]], y=f"Week {r['week'] + 1}", showarrow=False,
+                       text=f"<b>{r['FlightDate'].day}</b><br>{r['num_flights'] / 1000:.1f}k",
+                       font=dict(size=12, color="white" if dark else "#191919"))
+style(fig, height=380, margin=dict(l=10, r=10, t=10, b=10))
+fig.update_xaxes(side="top", showline=False, tickfont=dict(size=13))
+fig.update_yaxes(autorange="reversed", showgrid=False, showline=False)
+show(fig)
+```
 
 ```{python}
 #| label: fig-daily
@@ -250,25 +296,68 @@ to the **National Air System** instead: air traffic control and airspace
 congestion. Denver is the one large airport where the carrier's own problems
 lead.
 
+On the map, cancellations pile up along the East Coast, from Florida and the
+Carolinas up through New York and New Jersey. The sunburst splits every airport by its
+top reason. Weather takes the largest slice and the most airports (140). The
+National Air System slice is far more concentrated: nearly 70% of it comes from
+just three airports, LaGuardia, JFK and Boston.
+
 <p class="takeaway">Weather is the usual top cause. In the crowded New York airspace, the air traffic system itself is the bottleneck.</p>
 
 ```{python}
-#| label: fig-cancel-reasons
-#| fig-cap: "Number of departure airports where each reason is the most frequent cancellation reason, August 2024. An airport with a tie counts toward both reasons."
+#| label: fig-cancel-map
+#| fig-cap: "Cancellations by state, counting each departure airport's most frequent cancellation reason (Problem 6b), August 2024. Hover a state for its dominant reason and busiest airports. U.S. territories are not shown."
 reason_color = {"Weather": BLUE, "National Air System": ORANGE, "Carrier": AQUA}
-by_reason = (q6b.groupby("most_frequent_reason")
-                .agg(airports=("airport_name", "nunique"))
-                .reindex(list(reason_color)).reset_index()
-                .iloc[::-1])
-fig = go.Figure()
-fig.add_bar(y=by_reason["most_frequent_reason"], x=by_reason["airports"], orientation="h",
-            marker_color=[reason_color[r] for r in by_reason["most_frequent_reason"]],
-            marker_cornerradius=4, showlegend=False, text=by_reason["airports"],
-            textposition="outside", textfont_color=TEXT_2,
-            hovertemplate="%{y}<br>top reason at %{x} airports<extra></extra>")
-style(fig, height=200, bargap=0.4, margin=dict(l=10, r=40, t=10, b=40))
-fig.update_xaxes(title="Airports", range=[0, 160], showgrid=True, gridcolor="#e6e6e6")
-fig.update_yaxes(showgrid=False)
+g = q6b.copy()
+g["state"] = g["airport_name"].str.extract(r", ([A-Z]{2}):")[0]
+g["airport"] = g["airport_name"].str.split(": ").str[1]
+st = (g.groupby("state")
+       .apply(lambda d: pd.Series({
+           "cancellations": d["num_cancellations"].sum(),
+           "reason": d.groupby("most_frequent_reason")["num_cancellations"].sum().idxmax(),
+           "top": "<br>".join(f"{a}: {n}" for a, n in
+                              d.sort_values("num_cancellations", ascending=False)
+                               [["airport", "num_cancellations"]].head(3).values)}),
+              include_groups=False)
+       .reset_index())
+fig = go.Figure(go.Choropleth(
+    locations=st["state"], locationmode="USA-states", z=st["cancellations"],
+    colorscale=[[0, "#eaf2fd"], [0.15, "#9dc8f7"], [0.4, "#338ced"], [0.7, "#1b64be"], [1, "#0e3d7e"]],
+    marker_line_color="white", marker_line_width=1,
+    customdata=st[["reason", "top"]],
+    hovertemplate="<b>%{location}</b>: %{z:,} cancellations<br>mostly %{customdata[0]}"
+                  "<br><br>%{customdata[1]}<extra></extra>",
+    colorbar=dict(title=dict(text="Cancellations", side="top"), thickness=10, len=0.7,
+                  tickformat=",", outlinewidth=0)))
+fig.update_geos(scope="usa", showlakes=False, bgcolor="white", showframe=False)
+style(fig, height=460, margin=dict(l=0, r=0, t=0, b=0), dragmode=False)
+show(fig)
+```
+
+```{python}
+#| label: fig-cancel-sunburst
+#| fig-cap: "Every departure airport in Problem 6b, grouped by its most frequent cancellation reason. Inner ring: reason; outer ring: airports, sized by cancellations for that reason. Click a reason to zoom in."
+def tint(hex_color, amount=0.45):
+    rgb = [int(hex_color[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(c + (255 - c) * amount):02x}" for c in rgb)
+
+ids, labels, parents, values, colors, hovers = [], [], [], [], [], []
+for reason, color in reason_color.items():
+    part = g[g["most_frequent_reason"] == reason]
+    ids.append(reason); labels.append(reason); parents.append("")
+    values.append(int(part["num_cancellations"].sum())); colors.append(color)
+    hovers.append(f"top reason at {part['airport_name'].nunique()} airports")
+    for _, r in part.iterrows():
+        ids.append(f"{reason}/{r['airport_name']}"); labels.append(r["airport"])
+        parents.append(reason); values.append(int(r["num_cancellations"]))
+        colors.append(tint(color)); hovers.append(r["airport_name"].split(": ")[0])
+fig = go.Figure(go.Sunburst(
+    ids=ids, labels=labels, parents=parents, values=values, branchvalues="total",
+    marker=dict(colors=colors, line=dict(color="white", width=1)),
+    customdata=hovers, insidetextorientation="radial",
+    hovertemplate="<b>%{label}</b><br>%{value:,} cancellations<br>%{customdata}<extra></extra>",
+    maxdepth=2))
+style(fig, height=560, margin=dict(l=0, r=0, t=0, b=0))
 show(fig)
 ```
 

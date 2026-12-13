@@ -21,7 +21,7 @@ RED = "#ec4647"
 GRAY = "#b5b5b5"
 TEXT, TEXT_2, GRID = "#191919", "#666666", "#e6e6e6"
 
-PLOTLY_CONFIG = {"displayModeBar": False, "responsive": True}
+PLOTLY_CONFIG = {"displayModeBar": False, "responsive": True, "scrollZoom": False}
 
 
 def load(problem: str) -> pd.DataFrame:
